@@ -26,7 +26,7 @@ private:
     QLineEdit* m_codeEdit = nullptr;
     QLineEdit* m_semesterEdit = nullptr;
     QDoubleSpinBox* m_creditsSpin = nullptr;
-    QDoubleSpinBox* m_scoreSpin = nullptr;
+    QLineEdit* m_scoreEdit = nullptr;
     QComboBox* m_categoryCombo = nullptr;
     QComboBox* m_statusCombo = nullptr;
     QLineEdit* m_teacherEdit = nullptr;

@@ -42,11 +42,8 @@ CourseEditorDialog::CourseEditorDialog(QWidget* parent)
     m_creditsSpin->setDecimals(1);
     m_creditsSpin->setSingleStep(0.5);
 
-    m_scoreSpin = new QDoubleSpinBox(this);
-    m_scoreSpin->setRange(0.0, 100.0);
-    m_scoreSpin->setDecimals(1);
-    m_scoreSpin->setSingleStep(1.0);
-    m_scoreSpin->setSpecialValueText(QStringLiteral("未填写"));
+    m_scoreEdit = new QLineEdit(this);
+    m_scoreEdit->setPlaceholderText(QStringLiteral("未填写"));
 
     m_categoryCombo = new QComboBox(this);
     m_categoryCombo->addItems({QStringLiteral("Required"), QStringLiteral("Elective"), QStringLiteral("General"), QStringLiteral("Other")});
@@ -68,7 +65,7 @@ CourseEditorDialog::CourseEditorDialog(QWidget* parent)
     form->addRow(QStringLiteral("课程代码"), m_codeEdit);
     form->addRow(QStringLiteral("学期"), m_semesterEdit);
     form->addRow(QStringLiteral("学分"), m_creditsSpin);
-    form->addRow(QStringLiteral("分数"), m_scoreSpin);
+    form->addRow(QStringLiteral("分数"), m_scoreEdit);
     form->addRow(QStringLiteral("课程类别"), m_categoryCombo);
     form->addRow(QStringLiteral("状态"), m_statusCombo);
     form->addRow(QStringLiteral("授课教师"), m_teacherEdit);
@@ -90,7 +87,7 @@ void CourseEditorDialog::setCourse(const Course& course)
     m_codeEdit->setText(course.code);
     m_semesterEdit->setText(course.semester);
     m_creditsSpin->setValue(course.credits);
-    m_scoreSpin->setValue(course.score > 0 ? course.score : 0.0);
+    m_scoreEdit->setText(course.score > 0 ? QString::number(course.score) : "");
     setComboValue(m_categoryCombo, course.category);
     setComboValue(m_statusCombo, course.status);
     m_teacherEdit->setText(course.teacher);
@@ -107,7 +104,7 @@ Course CourseEditorDialog::course() const
     course.code = m_codeEdit->text().trimmed();
     course.semester = m_semesterEdit->text().trimmed();
     course.credits = m_creditsSpin->value();
-    course.score = m_scoreSpin->value();
+    course.score = m_scoreEdit->text().toDouble();
     course.category = m_categoryCombo->currentText();
     course.status = m_statusCombo->currentText();
     course.teacher = m_teacherEdit->text().trimmed();
@@ -135,7 +132,7 @@ void CourseEditorDialog::validateAndAccept()
         ToastNotification::display(this, QStringLiteral("学分需要大于 0。"));
         return;
     }
-    if (m_statusCombo->currentText() == QStringLiteral("Completed") && m_scoreSpin->value() <= 0.0) {
+    if (m_statusCombo->currentText() == QStringLiteral("Completed") && m_scoreEdit->text().toDouble() <= 0.0) {
         const auto result = QMessageBox::question(
             this,
             QStringLiteral("缺少成绩"),
